@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriVision AI — Aerial Crop Monitoring System</title>
+    <meta name="description" content="AI-powered aerial crop monitoring system for precision agriculture. Analyze crop health using CNN classification, NDVI mapping, stress detection, and yield prediction." />
+    <meta name="keywords" content="precision agriculture, crop monitoring, NDVI, drone imagery, AI crop analysis, plant disease detection" />
+    <meta property="og:title" content="AgriVision AI — Aerial Crop Monitoring" />
+    <meta property="og:description" content="Automated crop health analysis with CNN classification, heatmap visualization, and actionable farming recommendations." />
+    <meta name="theme-color" content="#059669" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+    <!-- ─── Sidebar ─────────────────────────────────────────── -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i data-lucide="leaf"></i></div>
+            <div>
+                <h1 class="logo-text">AgriVision AI</h1>
+                <p class="logo-sub">Aerial Monitoring</p>
+            </div>
+        </div>
+        <div class="sidebar-nav">
+            <p class="nav-label">MENU</p>
+            <ul id="nav-list">
+                <li><a href="#dashboard" class="nav-item active" data-page="dashboard"><i data-lucide="activity"></i><span>Dashboard</span></a></li>
+                <li><a href="#map" class="nav-item" data-page="map"><i data-lucide="map"></i><span>Geospatial Map</span></a></li>
+                <li><a href="#imagery" class="nav-item" data-page="imagery"><i data-lucide="camera"></i><span>Drone Imagery</span></a></li>
+                <li><a href="#yield" class="nav-item" data-page="yield"><i data-lucide="trending-up"></i><span>Yield Prediction</span></a></li>
+                <li><a href="#analysis" class="nav-item" data-page="analysis"><i data-lucide="microscope"></i><span>Image Analysis</span></a></li>
+                <li><a href="#alerts" class="nav-item" data-page="alerts"><i data-lucide="bell"></i><span>Alerts</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar">S</div>
+            <div>
+                <p class="user-name">Saswat</p>
+                <p class="user-role">Farm Manager</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Main Content ───────────────────────────────────── -->
+    <main id="main-content" class="main-content">
+        <div id="page-container"></div>
+    </main>
+
+    <!-- ─── Camera Modal ───────────────────────────────────── -->
+    <div id="camera-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="camera" style="color:#10b981;"></i> Field Plant Capture</h3>
+                <button id="camera-close" class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="camera-body">
+                <div id="camera-view" class="camera-view">
+                    <video id="camera-video" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <div class="camera-crosshair"></div>
+                    </div>
+                </div>
+                <canvas id="camera-canvas" style="display:none;"></canvas>
+                <div id="camera-preview" style="display:none;">
+                    <img id="captured-image" alt="Captured" />
+                    <div class="capture-badge"><i data-lucide="activity"></i> Ready for Analysis</div>
+                </div>
+                <div class="camera-actions" id="camera-actions">
+                    <button id="btn-capture" class="btn btn-capture"><div class="capture-ring"></div></button>
+                </div>
+                <div class="camera-actions" id="captured-actions" style="display:none;">
+                    <button id="btn-retake" class="btn btn-secondary">Retake Photo</button>
+                    <button id="btn-analyze" class="btn btn-primary"><i data-lucide="activity"></i> Analyze Plant Health</button>
+                </div>
+                <div id="analysis-loading" class="analysis-loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Running CNN Classification...</p>
+                </div>
+                <div id="analysis-inline-result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Scripts ────────────────────────────────────────── -->
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/map.js"></script>
+    <script src="/static/js/imagery.js"></script>
+    <script src="/static/js/yield.js"></script>
+    <script src="/static/js/analysis.js"></script>
+    <script src="/static/js/alerts.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
