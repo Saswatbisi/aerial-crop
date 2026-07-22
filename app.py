@@ -9,12 +9,24 @@ def create_app():
     app.config.from_object(Config)
 
     # Ensure uploads directory exists
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    try:
+        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    except Exception as e:
+        print(f"[WARN] Could not create UPLOAD_FOLDER: {e}")
 
     # --- MongoDB Connection ------------------------------------
-    client = MongoClient(app.config['MONGODB_URI'], tls=True, tlsAllowInvalidCertificates=True)
-    app.db = client[app.config['DATABASE_NAME']]
-    print('[OK] Connected to MongoDB Atlas')
+    mongodb_uri = app.config.get('MONGODB_URI')
+    if mongodb_uri:
+        try:
+            client = MongoClient(mongodb_uri, tls=True, tlsAllowInvalidCertificates=True)
+            app.db = client[app.config.get('DATABASE_NAME', 'agrivision')]
+            print('[OK] Connected to MongoDB Atlas')
+        except Exception as e:
+            print(f'[ERROR] Failed to connect to MongoDB: {e}')
+            app.db = None
+    else:
+        app.db = None
+        print('[WARN] MONGODB_URI not provided, skipping MongoDB initialization')
 
     # --- Register Blueprints -----------------------------------
     from routes.api import api_bp
@@ -47,7 +59,10 @@ def create_app():
     return app
 
 
+# Expose top-level WSGI entry point for Vercel
+app = create_app()
+
 if __name__ == '__main__':
-    app = create_app()
     print('[AgriVision AI] Server running on http://localhost:5000')
     app.run(debug=True, host='0.0.0.0', port=5000)
+
