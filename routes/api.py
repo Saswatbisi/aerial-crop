@@ -1,5 +1,5 @@
-from flask import Blueprint, jsonify, current_app
-from models import serialize_docs, COLLECTIONS
+from flask import Blueprint, jsonify
+from models.store import fetch_collection, get_stats as fetch_dashboard_stats
 
 api_bp = Blueprint('api', __name__)
 
@@ -7,8 +7,7 @@ api_bp = Blueprint('api', __name__)
 @api_bp.route('/api/yield')
 def get_yield():
     try:
-        data = list(current_app.db[COLLECTIONS['yields']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('yields'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -16,8 +15,7 @@ def get_yield():
 @api_bp.route('/api/stress')
 def get_stress():
     try:
-        data = list(current_app.db[COLLECTIONS['stresses']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('stresses'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -25,8 +23,7 @@ def get_stress():
 @api_bp.route('/api/sectors')
 def get_sectors():
     try:
-        data = list(current_app.db[COLLECTIONS['sector_yields']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('sector_yields'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -34,8 +31,7 @@ def get_sectors():
 @api_bp.route('/api/radar')
 def get_radar():
     try:
-        data = list(current_app.db[COLLECTIONS['radar']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('radar'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -43,8 +39,7 @@ def get_radar():
 @api_bp.route('/api/alerts')
 def get_alerts():
     try:
-        data = list(current_app.db[COLLECTIONS['alerts']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('alerts'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -52,8 +47,7 @@ def get_alerts():
 @api_bp.route('/api/map-sectors')
 def get_map_sectors():
     try:
-        data = list(current_app.db[COLLECTIONS['map_sectors']].find({}))
-        return jsonify(serialize_docs(data))
+        return jsonify(fetch_collection('map_sectors'))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -62,27 +56,7 @@ def get_map_sectors():
 def get_stats():
     """Aggregated dashboard statistics."""
     try:
-        db = current_app.db
-        analyses = list(db[COLLECTIONS['analyses']].find({}).sort('analysisDate', -1).limit(10))
-        alerts = list(db[COLLECTIONS['alerts']].find({}))
-
-        total_analyses = db[COLLECTIONS['analyses']].count_documents({})
-        healthy_count = db[COLLECTIONS['analyses']].count_documents({'classification': 'Healthy'})
-        diseased_count = db[COLLECTIONS['analyses']].count_documents({'classification': 'Diseased'})
-        stressed_count = db[COLLECTIONS['analyses']].count_documents({'classification': 'Water-Stressed'})
-        deficient_count = db[COLLECTIONS['analyses']].count_documents({'classification': 'Nutrient-Deficient'})
-
-        high_alerts = sum(1 for a in alerts if a.get('severity') == 'High')
-
-        return jsonify({
-            'totalAnalyses': total_analyses,
-            'healthyCount': healthy_count,
-            'diseasedCount': diseased_count,
-            'stressedCount': stressed_count,
-            'deficientCount': deficient_count,
-            'activeAlerts': len(alerts),
-            'highAlerts': high_alerts,
-            'healthRate': round((healthy_count / max(total_analyses, 1)) * 100, 1)
-        })
+        return jsonify(fetch_dashboard_stats())
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+

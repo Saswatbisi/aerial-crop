@@ -1,7 +1,6 @@
 import os
-from bson import ObjectId
 from flask import Blueprint, jsonify, current_app
-from models import serialize_doc, serialize_docs, COLLECTIONS
+from models.store import list_analyses as get_all_analyses, get_analysis_by_id, delete_analysis_by_id
 
 analysis_bp = Blueprint('analysis', __name__)
 
@@ -10,13 +9,8 @@ analysis_bp = Blueprint('analysis', __name__)
 def list_analyses():
     """Get all analyses sorted by date, newest first."""
     try:
-        data = list(
-            current_app.db[COLLECTIONS['analyses']]
-            .find({})
-            .sort('analysisDate', -1)
-            .limit(50)
-        )
-        return jsonify(serialize_docs(data))
+        data = get_all_analyses(50)
+        return jsonify(data)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -25,10 +19,10 @@ def list_analyses():
 def get_analysis(analysis_id):
     """Get a single analysis by ID."""
     try:
-        doc = current_app.db[COLLECTIONS['analyses']].find_one({'_id': ObjectId(analysis_id)})
+        doc = get_analysis_by_id(analysis_id)
         if not doc:
             return jsonify({'error': 'Analysis not found.'}), 404
-        return jsonify(serialize_doc(doc))
+        return jsonify(doc)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -37,20 +31,21 @@ def get_analysis(analysis_id):
 def delete_analysis(analysis_id):
     """Delete an analysis and its associated image."""
     try:
-        doc = current_app.db[COLLECTIONS['analyses']].find_one({'_id': ObjectId(analysis_id)})
-        if not doc:
+        deleted_doc = delete_analysis_by_id(analysis_id)
+        if not deleted_doc:
             return jsonify({'error': 'Analysis not found.'}), 404
 
         # Delete image file if it exists
-        if doc.get('imageUrl'):
-            filename = doc['imageUrl'].replace('/uploads/', '')
+        if deleted_doc.get('imageUrl'):
+            filename = deleted_doc['imageUrl'].replace('/uploads/', '')
             filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
             if os.path.exists(filepath):
-                os.remove(filepath)
-
-        # Delete document
-        current_app.db[COLLECTIONS['analyses']].delete_one({'_id': ObjectId(analysis_id)})
+                try:
+                    os.remove(filepath)
+                except Exception:
+                    pass
 
         return jsonify({'success': True})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+

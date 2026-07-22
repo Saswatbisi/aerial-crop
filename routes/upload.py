@@ -5,7 +5,7 @@ from flask import Blueprint, request, jsonify, current_app
 from werkzeug.utils import secure_filename
 from services.classifier import simulate_classification
 from services.image_processor import process_upload, save_base64_image
-from models import serialize_doc, COLLECTIONS
+from models.store import insert_analysis
 
 upload_bp = Blueprint('upload', __name__)
 
@@ -95,10 +95,9 @@ def analyze_image():
             'heatmapData': result['heatmapData']
         }
 
-        # Save to MongoDB
-        inserted = current_app.db[COLLECTIONS['analyses']].insert_one(analysis_doc)
-        analysis_doc['_id'] = str(inserted.inserted_id)
-        analysis_doc['analysisDate'] = analysis_doc['analysisDate'].isoformat()
+        # Save analysis (MongoDB or in-memory fallback)
+        analysis_doc = insert_analysis(analysis_doc)
+
 
         return jsonify({
             'success': True,
